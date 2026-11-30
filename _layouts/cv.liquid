@@ -1,0 +1,410 @@
+---
+layout: default
+---
+{% assign cv = site.data.cv.cv %}
+{% assign sections = cv.sections %}
+
+<div class="post">
+  <header class="post-header">
+    <h1 class="post-title">
+      {{ page.title }}
+      {% if page.cv_pdf %}
+        <a
+          {% if page.cv_pdf contains '://' %}
+            href="{{ page.cv_pdf }}"
+          {% else %}
+            href="{{ page.cv_pdf | relative_url }}"
+          {% endif %}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="float-right"
+          title="Télécharger le CV en PDF"
+        >
+          <i class="fa-solid fa-file-pdf"></i>
+        </a>
+      {% endif %}
+    </h1>
+    {% if page.description %}
+      <p class="post-description">{{ page.description }}</p>
+    {% endif %}
+  </header>
+
+  <article>
+    <div class="cv">
+      {% if cv %}
+        <!-- Informations de contact -->
+        <div class="card mt-3 p-3">
+          <h3 id="informations-de-contact" class="card-title font-weight-medium">Informations de contact</h3>
+          <table class="table table-cv table-sm table-borderless">
+            {% if cv.name %}
+              <tr>
+                <td class="p-1 pr-2 font-weight-bold"><b>Nom</b></td>
+                <td class="p-1 pl-2 font-weight-light">{{ cv.name }}</td>
+              </tr>
+            {% endif %}
+            {% if cv.label %}
+              <tr>
+                <td class="p-1 pr-2 font-weight-bold"><b>Titre</b></td>
+                <td class="p-1 pl-2 font-weight-light">{{ cv.label }}</td>
+              </tr>
+            {% endif %}
+            {% if cv.email %}
+              <tr>
+                <td class="p-1 pr-2 font-weight-bold"><b>E-mail</b></td>
+                <td class="p-1 pl-2 font-weight-light">{{ cv.email }}</td>
+              </tr>
+            {% endif %}
+            {% if cv.phone %}
+              <tr>
+                <td class="p-1 pr-2 font-weight-bold"><b>Téléphone</b></td>
+                <td class="p-1 pl-2 font-weight-light">{{ cv.phone }}</td>
+              </tr>
+            {% endif %}
+            {% if cv.location %}
+              <tr>
+                <td class="p-1 pr-2 font-weight-bold"><b>Localisation</b></td>
+                <td class="p-1 pl-2 font-weight-light">{{ cv.location }}</td>
+              </tr>
+            {% endif %}
+            {% if cv.social_networks %}
+              {% for social in cv.social_networks %}
+                <tr>
+                  <td class="p-1 pr-2 font-weight-bold"><b>{{ social.network }}</b></td>
+                  <td class="p-1 pl-2 font-weight-light">
+                    {% if social.network == 'LinkedIn' %}
+                      <a href="https://www.linkedin.com/in/{{ social.username }}" target="_blank" rel="noopener noreferrer">
+                        linkedin.com/in/{{ social.username }}
+                      </a>
+                    {% elsif social.network == 'GitHub' %}
+                      <a href="https://github.com/{{ social.username }}" target="_blank" rel="noopener noreferrer">
+                        github.com/{{ social.username }}
+                      </a>
+                    {% else %}
+                      {{ social.username }}
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            {% endif %}
+          </table>
+        </div>
+
+        <!-- Profil / Résumé -->
+        {% if cv.summary %}
+          <div class="card mt-3 p-3">
+            <h3 id="profil" class="card-title font-weight-medium">Profil</h3>
+            <p class="mb-0">{{ cv.summary }}</p>
+          </div>
+        {% endif %}
+
+        <!-- Expérience -->
+        {% assign experience = sections['Expérience'] | default: sections.Experience %}
+        {% if experience %}
+          <a class="anchor" id="experience-anchor"></a>
+          <div class="card mt-3 p-3">
+            <h3 id="experience" class="card-title font-weight-medium">Expérience</h3>
+            <div>
+              <ul class="card-text font-weight-light list-group list-group-flush">
+                {% for entry in experience %}
+                  <li class="list-group-item">
+                    <div class="row">
+                      <div class="col-xs-2 col-sm-2 col-md-2 text-center date-column">
+                        {% assign date_label = '' %}
+                        {% if entry.start_date %}
+                          {% assign start_parts = entry.start_date | append: '' | split: '-' %}
+                          {% if start_parts.size >= 2 %}
+                            {% assign start_fmt = start_parts[1] | append: '/' | append: start_parts[0] %}
+                          {% else %}
+                            {% assign start_fmt = start_parts[0] %}
+                          {% endif %}
+                          {% if entry.end_date %}
+                            {% assign end_parts = entry.end_date | append: '' | split: '-' %}
+                            {% if end_parts.size >= 2 %}
+                              {% assign end_fmt = end_parts[1] | append: '/' | append: end_parts[0] %}
+                            {% else %}
+                              {% assign end_fmt = end_parts[0] %}
+                            {% endif %}
+                            {% assign date_label = start_fmt | append: ' - ' | append: end_fmt %}
+                          {% else %}
+                            {% assign date_label = start_fmt %}
+                          {% endif %}
+                        {% endif %}
+                        <table class="table-cv">
+                          <tbody>
+                            {% if date_label != '' %}
+                              <tr>
+                                <td>
+                                  <span class="badge font-weight-bold danger-color-dark text-uppercase align-middle" style="min-width: 75px">
+                                    {{ date_label }}
+                                  </span>
+                                </td>
+                              </tr>
+                            {% endif %}
+                            {% if entry.location %}
+                              <tr>
+                                <td>
+                                  <p class="location">
+                                    <i class="fa-solid fa-location-dot iconlocation"></i>
+                                    {{ entry.location }}
+                                  </p>
+                                </td>
+                              </tr>
+                            {% endif %}
+                          </tbody>
+                        </table>
+                      </div>
+                      <div class="col-xs-10 col-sm-10 col-md-10 mt-2 mt-md-0">
+                        {% if entry.position %}
+                          <h6 class="title font-weight-bold ml-1 ml-md-4">{{ entry.position }}</h6>
+                        {% endif %}
+                        {% if entry.company %}
+                          <h6 class="ml-1 ml-md-4" style="font-size: 0.95rem">{{ entry.company }}</h6>
+                        {% endif %}
+                        {% if entry.summary %}
+                          <h6 class="ml-1 ml-md-4" style="font-size: 0.95rem; font-style: italic">{{ entry.summary }}</h6>
+                        {% endif %}
+                        {% if entry.highlights %}
+                          <ul class="items">
+                            {% for item in entry.highlights %}
+                              <li><span class="item">{{ item }}</span></li>
+                            {% endfor %}
+                          </ul>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Formation -->
+        {% assign education = sections['Formation'] | default: sections.Education %}
+        {% if education %}
+          <a class="anchor" id="formation-anchor"></a>
+          <div class="card mt-3 p-3">
+            <h3 id="formation" class="card-title font-weight-medium">Formation</h3>
+            <div>
+              <ul class="card-text font-weight-light list-group list-group-flush">
+                {% for entry in education %}
+                  <li class="list-group-item">
+                    <div class="row">
+                      <div class="col-xs-2 col-sm-2 col-md-2 text-center date-column">
+                        {% assign edu_date = '' %}
+                        {% if entry.start_date %}
+                          {% assign s = entry.start_date | append: '' | split: '-' | first %}
+                          {% if entry.end_date %}
+                            {% assign e = entry.end_date | append: '' | split: '-' | first %}
+                            {% assign edu_date = s | append: ' - ' | append: e %}
+                          {% else %}
+                            {% assign edu_date = s %}
+                          {% endif %}
+                        {% endif %}
+                        <table class="table-cv">
+                          <tbody>
+                            {% if edu_date != '' %}
+                              <tr>
+                                <td>
+                                  <span class="badge font-weight-bold danger-color-dark text-uppercase align-middle" style="min-width: 75px">
+                                    {{ edu_date }}
+                                  </span>
+                                </td>
+                              </tr>
+                            {% endif %}
+                            {% if entry.location %}
+                              <tr>
+                                <td>
+                                  <p class="location">
+                                    <i class="fa-solid fa-location-dot iconlocation"></i>
+                                    {{ entry.location }}
+                                  </p>
+                                </td>
+                              </tr>
+                            {% endif %}
+                          </tbody>
+                        </table>
+                      </div>
+                      <div class="col-xs-10 col-sm-10 col-md-10 mt-2 mt-md-0">
+                        {% if entry.studyType %}
+                          <h6 class="title font-weight-bold ml-1 ml-md-4">{{ entry.studyType }}</h6>
+                        {% endif %}
+                        {% if entry.institution %}
+                          <h6 class="ml-1 ml-md-4" style="font-size: 0.95rem">{{ entry.institution }}</h6>
+                        {% endif %}
+                        {% if entry.area %}
+                          <h6 class="ml-1 ml-md-4" style="font-size: 0.95rem; font-style: italic">{{ entry.area }}</h6>
+                        {% endif %}
+                        {% if entry.highlights %}
+                          <ul class="items">
+                            {% for item in entry.highlights %}
+                              <li><span class="item">{{ item }}</span></li>
+                            {% endfor %}
+                          </ul>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Projets -->
+        {% assign projects = sections['Projets'] | default: sections.Projects %}
+        {% if projects %}
+          <a class="anchor" id="projets-anchor"></a>
+          <div class="card mt-3 p-3">
+            <h3 id="projets" class="card-title font-weight-medium">Projets</h3>
+            <div>
+              <ul class="card-text font-weight-light list-group list-group-flush">
+                {% for entry in projects %}
+                  <li class="list-group-item">
+                    <div class="row">
+                      <div class="col-xs-2 col-sm-2 col-md-2 text-center date-column">
+                        {% assign proj_date = '' %}
+                        {% if entry.start_date %}
+                          {% assign ps = entry.start_date | append: '' | split: '-' | first %}
+                          {% if entry.end_date %}
+                            {% assign pe = entry.end_date | append: '' | split: '-' | first %}
+                            {% if pe != ps %}
+                              {% assign proj_date = ps | append: ' - ' | append: pe %}
+                            {% else %}
+                              {% assign proj_date = ps %}
+                            {% endif %}
+                          {% else %}
+                            {% assign proj_date = ps %}
+                          {% endif %}
+                        {% elsif entry.summary %}
+                          {% assign proj_date = entry.summary %}
+                        {% endif %}
+                        {% if proj_date != '' %}
+                          <table class="table-cv">
+                            <tbody>
+                              <tr>
+                                <td>
+                                  <span class="badge font-weight-bold danger-color-dark text-uppercase align-middle" style="min-width: 75px">
+                                    {{ proj_date }}
+                                  </span>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        {% endif %}
+                      </div>
+                      <div class="col-xs-10 col-sm-10 col-md-10 mt-2 mt-md-0">
+                        <h6 class="title font-weight-bold ml-1 ml-md-4">{{ entry.name }}</h6>
+                        {% if entry.highlights %}
+                          <ul class="items">
+                            {% for item in entry.highlights %}
+                              <li><span class="item">{{ item }}</span></li>
+                            {% endfor %}
+                          </ul>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Compétences -->
+        {% assign skills = sections['Compétences'] | default: sections.Skills %}
+        {% if skills %}
+          <a class="anchor" id="competences-anchor"></a>
+          <div class="card mt-3 p-3">
+            <h3 id="competences" class="card-title font-weight-medium">Compétences</h3>
+            <div>
+              <div class="card-text font-weight-light">
+                {% for entry in skills %}
+                  <div class="skill-item">
+                    <strong>{{ entry.name }} :</strong> {{ entry.keywords }}
+                  </div>
+                {% endfor %}
+              </div>
+              <style>
+                .skill-item {
+                  padding: 0.5rem 0;
+                }
+              </style>
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Langues -->
+        {% assign languages = sections['Langues'] | default: sections.Languages %}
+        {% if languages %}
+          <a class="anchor" id="langues-anchor"></a>
+          <div class="card mt-3 p-3">
+            <h3 id="langues" class="card-title font-weight-medium">Langues</h3>
+            <div>
+              <div class="card-text font-weight-light">
+                {% for entry in languages %}
+                  <div class="language-item">
+                    <strong>{{ entry.name }} :</strong> {{ entry.summary }}
+                  </div>
+                {% endfor %}
+              </div>
+              <style>
+                .language-item {
+                  padding: 0.5rem 0;
+                }
+              </style>
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Hobbies / Centres d'intérêt -->
+        {% assign hobbies = sections['Hobbies'] | default: sections.Interests %}
+        {% if hobbies %}
+          <a class="anchor" id="hobbies-anchor"></a>
+          <div class="card mt-3 p-3">
+            <h3 id="hobbies" class="card-title font-weight-medium">Hobbies</h3>
+            <div>
+              <div class="card-text font-weight-light">
+                {% for entry in hobbies %}
+                  <div class="hobby-item">
+                    {% if entry.icon %}<i class="{{ entry.icon }} mr-2"></i>{% endif %}
+                    <strong>{{ entry.name }} :</strong> {{ entry.keywords | default: entry.summary }}
+                  </div>
+                {% endfor %}
+              </div>
+              <style>
+                .hobby-item {
+                  padding: 0.5rem 0;
+                }
+              </style>
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Véhicule -->
+        {% assign vehicle = sections['Véhicule'] | default: sections.Certificates %}
+        {% if vehicle %}
+          <a class="anchor" id="vehicule-anchor"></a>
+          <div class="card mt-3 p-3">
+            <h3 id="vehicule" class="card-title font-weight-medium">Véhicule</h3>
+            <div>
+              <div class="card-text font-weight-light">
+                {% for entry in vehicle %}
+                  <div class="vehicle-item">
+                    {% if entry.icon %}<i class="{{ entry.icon }} mr-2"></i>{% endif %}
+                    <strong>{{ entry.name }}</strong>{% if entry.issuer %} — {{ entry.issuer }}{% elsif entry.summary %} — {{ entry.summary }}{% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+              <style>
+                .vehicle-item {
+                  padding: 0.5rem 0;
+                }
+              </style>
+            </div>
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </article>
+</div>
